@@ -1,0 +1,33 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Local databases (SQLite for development and tests)
+*.db
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+coverage/
+playwright-report/
+test-results/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+.vercel
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,60 @@
+[project]
+name = "aml-data-collection-api"
+version = "1.0.0"
+description = "API for periodic AML/CFT risk returns from supervised institutions"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.165.2",
+    "uvicorn[standard]==0.55.0",
+    "sqlalchemy[asyncio]==2.0.57",
+    "asyncpg==0.32.0",
+    "aiosqlite==0.22.1",
+    "alembic==1.20.1",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "python-multipart==0.0.34",
+    "pyjwt==2.15.1",
+    "bcrypt==5.1.0",
+    "fpdf2==2.9.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "httpx==0.28.1",
+    "ruff==0.17.6",
+]
+
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["app", "app.routers"]
+
+[tool.setuptools.package-data]
+app = ["*.json"]
+
+# Vercel runs this after installing dependencies: migrations + demo data (production only).
+[tool.vercel.scripts]
+build = "python -m app.prepare_db"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=app --cov-report=term-missing --cov-fail-under=85"
+filterwarnings = ["ignore::DeprecationWarning", "ignore:Using `httpx` with:Warning"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.isort]
+known-third-party = ["alembic"] # the local alembic/ folder holds migrations, not the package
+
+[tool.coverage.run]
+concurrency = ["greenlet", "thread"] # async SQLAlchemy runs on greenlets
+omit = ["app/prepare_db.py"]
