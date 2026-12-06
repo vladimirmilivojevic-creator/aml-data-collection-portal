@@ -101,13 +101,19 @@ export class ReviewPage implements OnInit {
     return submission.indicator_scores.map((score) => {
       const indicator = definition.indicators!.find((i) => i.key === score.key)!;
       const previous = before.get(score.key);
+      // A choice indicator scores a select answer: show the option label, not its code.
+      const question = questions(definition).find((q) => q.key === indicator.measure?.question);
+      const value = (raw: unknown) =>
+        indicator.measure?.type === 'choice' && question
+          ? this.answerText(question, raw)
+          : this.show(raw);
       return {
         label: this.language.t(indicator.label),
         group: score.group === 'inherent' ? 'Inherent risk' : 'Controls',
-        value: this.show(score.value),
+        value: value(score.value),
         score: score.score,
         thresholds: indicator.thresholds?.join(' / ') ?? 'by answer',
-        previousValue: previous ? this.show(previous.value) : '–',
+        previousValue: previous ? value(previous.value) : '–',
         previousScore: previous?.score ?? null,
         weight: score.weight,
       };

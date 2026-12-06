@@ -44,6 +44,7 @@ export interface Indicator {
   thresholds?: number[];
   higher_is_better?: boolean;
   weight: number;
+  measure?: { type: 'ratio' | 'value' | 'choice'; question?: string };
 }
 
 export interface SurveyDefinition {
