@@ -64,13 +64,13 @@ No sign-up. The login page has one button per demo account (password for all of 
 
 ```mermaid
 flowchart LR
-    browser["Browser<br/>Angular 21 app"] -- "/api/* on the same origin" --> web["Vercel static hosting<br/>rewrites /api"]
-    web --> api["FastAPI<br/>Vercel Function, Frankfurt"]
-    api -- "SQLAlchemy 2 async + asyncpg" --> db[("PostgreSQL<br/>Neon, Frankfurt")]
-    api -. "reads" .-> schema["survey_schema.json<br/>questions, rules, indicators"]
+    browser["Browser<br/>Angular 21"] -- "/api/*, same origin" --> web["Vercel<br/>static + rewrite"]
+    web --> api["FastAPI<br/>Vercel Function"]
+    api -- "SQLAlchemy async" --> db[("PostgreSQL<br/>Neon")]
+    api -. "reads" .-> schema["survey_schema.json"]
 ```
 
-The browser only ever talks to its own origin under `/api`: the Angular dev server proxies it locally, nginx in Docker, a rewrite on Vercel. There is no CORS configuration to get wrong.
+API and database both run in Frankfurt. The browser only ever talks to its own origin under `/api`: the Angular dev server proxies it locally, nginx in Docker, a rewrite on Vercel. There is no CORS configuration to get wrong.
 
 **Submitting a return**
 
