@@ -91,7 +91,7 @@ sequenceDiagram
     Bank->>UI: Submit to supervisor
     UI->>API: POST /api/submissions/{id}/submit
     API->>API: validate(final=true), then score_submission()
-    API->>DB: store answers, scores and a "submitted" event
+    API->>DB: store the scores and a "submitted" event
     API-->>UI: 200 (or 422 with the list of problems)
     Sup->>API: GET /api/analytics/periods/{id}
     Sup->>API: POST /api/submissions/{id}/review {accept | return, comment}
@@ -221,7 +221,7 @@ docker compose up --build     # then open http://localhost:8080
 - **Optimistic locking instead of record locks.** Several people at one bank can work on the same return. Each save sends the version it started from; a stale save gets `409` and a clear message instead of silently overwriting a colleague's work. An end-to-end test opens the return in two browsers to prove it.
 - **The bank sees its data, not its rating.** Scores are removed from every response a form filler can get, and requesting another bank's return answers `404`, not `403`.
 - **Scores are a snapshot.** They are calculated once, on submit, and stored with the return together with each indicator's value and score, so the supervisor sees exactly what was assessed.
-- **SQL where SQL is better.** The change against the previous period comes from a `LAG()` window function in one query instead of a loop in Python.
+- **SQL where SQL is better.** A bank's trend over all periods, with the change from each period to the next, comes from one query with a `LAG()` window function.
 - **Safe exports.** CSV cells that start with `=`, `+`, `-` or `@` are escaped so a spreadsheet does not run them as formulas.
 - **A bug the deployment check found.** On the first deployment, opening `/` showed an empty page layout instead of the login page: a relative redirect inside the layout route never matched. It is now a function that sends each user to the start page of their role, and an end-to-end test visits `/` before and after login.
 
