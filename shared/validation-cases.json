@@ -1,0 +1,174 @@
+{
+  "description": "Validation contract shared by the API (backend/tests/test_domain.py) and the Angular form (frontend/src/app/survey/survey-engine.spec.ts). Both implementations must report exactly these issues. Issue keys: 'question:code' or 'rule:id'.",
+  "definition": {
+    "sections": [
+      {
+        "key": "main",
+        "title": { "en": "Main", "de": "Haupt" },
+        "questions": [
+          { "key": "total", "type": "integer", "required": true, "min": 0, "label": { "en": "Total" } },
+          { "key": "low", "type": "integer", "required": true, "min": 0, "label": { "en": "Low" } },
+          { "key": "high", "type": "integer", "required": true, "min": 0, "label": { "en": "High" } },
+          { "key": "cross_border", "type": "percent", "required": true, "label": { "en": "Cross-border %" } },
+          { "key": "high_risk_countries", "type": "percent", "required": true, "label": { "en": "High-risk countries %" } },
+          {
+            "key": "monitoring",
+            "type": "select",
+            "required": true,
+            "label": { "en": "Monitoring" },
+            "options": [
+              { "value": "automated", "label": { "en": "Automated" } },
+              { "value": "manual", "label": { "en": "Manual" } }
+            ]
+          },
+          { "key": "has_crypto", "type": "boolean", "required": true, "label": { "en": "Crypto?" } },
+          {
+            "key": "crypto_volume",
+            "type": "number",
+            "required": true,
+            "min": 0,
+            "visibleIf": { "question": "has_crypto", "equals": true },
+            "label": { "en": "Crypto volume" }
+          },
+          { "key": "notes", "type": "text", "required": false, "label": { "en": "Notes" } },
+          {
+            "key": "by_type",
+            "type": "table",
+            "required": true,
+            "label": { "en": "By type" },
+            "rows": [
+              { "key": "persons", "label": { "en": "Persons" } },
+              { "key": "companies", "label": { "en": "Companies" } }
+            ],
+            "columns": [{ "key": "customers", "label": { "en": "Customers" } }]
+          }
+        ]
+      }
+    ],
+    "rules": [
+      { "id": "split", "type": "sum", "parts": ["low", "high"], "equals": "total", "message": { "en": "Split" } },
+      {
+        "id": "by_type_split",
+        "type": "column_sum",
+        "table": "by_type",
+        "column": "customers",
+        "equals": "total",
+        "message": { "en": "Table split" }
+      },
+      {
+        "id": "countries_within_cross_border",
+        "type": "lte",
+        "left": "high_risk_countries",
+        "right": "cross_border",
+        "message": { "en": "Countries within cross-border" }
+      }
+    ]
+  },
+  "valid_answers": {
+    "total": 100,
+    "low": 90,
+    "high": 10,
+    "cross_border": 20,
+    "high_risk_countries": 2.5,
+    "monitoring": "automated",
+    "has_crypto": false,
+    "by_type": { "persons": { "customers": 80 }, "companies": { "customers": 20 } }
+  },
+  "cases": [
+    { "name": "an empty draft has no issues", "final": false, "answers": {}, "expected": [] },
+    {
+      "name": "submitting an empty form reports every visible required question",
+      "final": true,
+      "answers": {},
+      "expected": [
+        "by_type:required",
+        "cross_border:required",
+        "has_crypto:required",
+        "high:required",
+        "high_risk_countries:required",
+        "low:required",
+        "monitoring:required",
+        "total:required"
+      ]
+    },
+    { "name": "valid answers pass", "final": true, "answers": {}, "use_valid_answers": true, "expected": [] },
+    {
+      "name": "a conditional question becomes required when it is shown",
+      "final": true,
+      "use_valid_answers": true,
+      "answers": { "has_crypto": true },
+      "expected": ["crypto_volume:required"]
+    },
+    {
+      "name": "a hidden question is not checked",
+      "final": true,
+      "use_valid_answers": true,
+      "answers": { "has_crypto": false, "crypto_volume": -5 },
+      "expected": []
+    },
+    {
+      "name": "parts must add up to the total",
+      "final": true,
+      "use_valid_answers": true,
+      "answers": { "low": 85 },
+      "expected": ["rule:split"]
+    },
+    {
+      "name": "a table column must add up to the total",
+      "final": false,
+      "use_valid_answers": true,
+      "answers": { "by_type": { "persons": { "customers": 70 }, "companies": { "customers": 20 } } },
+      "expected": ["rule:by_type_split"]
+    },
+    {
+      "name": "a value must not exceed another value",
+      "final": false,
+      "use_valid_answers": true,
+      "answers": { "high_risk_countries": 25 },
+      "expected": ["rule:countries_within_cross_border"]
+    },
+    {
+      "name": "rules wait until all their inputs are answered",
+      "final": false,
+      "answers": { "total": 100, "low": 1 },
+      "expected": []
+    },
+    {
+      "name": "type and range checks",
+      "final": false,
+      "answers": {
+        "total": "100",
+        "low": 1.5,
+        "high": -1,
+        "cross_border": 120,
+        "monitoring": "sometimes",
+        "has_crypto": "yes",
+        "notes": 42,
+        "by_type": { "persons": { "customers": -3 } }
+      },
+      "expected": [
+        "by_type:table",
+        "cross_border:max",
+        "has_crypto:boolean",
+        "high:min",
+        "low:integer",
+        "monitoring:option",
+        "notes:text",
+        "total:number"
+      ]
+    },
+    {
+      "name": "a partly filled table is fine in a draft",
+      "final": false,
+      "answers": { "by_type": { "persons": { "customers": 80 } } },
+      "expected": []
+    },
+    {
+      "name": "a partly filled table is incomplete on submit",
+      "final": true,
+      "use_valid_answers": true,
+      "answers": { "total": 80, "low": 70, "by_type": { "persons": { "customers": 80 } } },
+      "expected": ["by_type:table"]
+    }
+  ]
+}

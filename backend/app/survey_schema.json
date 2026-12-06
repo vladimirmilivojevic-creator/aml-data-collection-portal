@@ -1,0 +1,377 @@
+{
+  "code": "AML-RISK-RETURN",
+  "version": 1,
+  "title": {
+    "en": "AML/CFT risk return for banks",
+    "de": "AML/CFT-Risikomeldung für Banken"
+  },
+  "sections": [
+    {
+      "key": "customers",
+      "title": { "en": "Customer base", "de": "Kundenstruktur" },
+      "questions": [
+        {
+          "key": "customers_total",
+          "type": "integer",
+          "required": true,
+          "min": 0,
+          "label": { "en": "Total number of customers at period end", "de": "Gesamtzahl der Kunden zum Periodenende" }
+        },
+        {
+          "key": "customers_low_risk",
+          "type": "integer",
+          "required": true,
+          "min": 0,
+          "label": { "en": "Customers rated low risk", "de": "Kunden mit niedrigem Risiko" }
+        },
+        {
+          "key": "customers_medium_risk",
+          "type": "integer",
+          "required": true,
+          "min": 0,
+          "label": { "en": "Customers rated medium risk", "de": "Kunden mit mittlerem Risiko" }
+        },
+        {
+          "key": "customers_high_risk",
+          "type": "integer",
+          "required": true,
+          "min": 0,
+          "label": { "en": "Customers rated high risk", "de": "Kunden mit hohem Risiko" }
+        },
+        {
+          "key": "pep_customers",
+          "type": "integer",
+          "required": true,
+          "min": 0,
+          "label": { "en": "Politically exposed persons (PEPs) among customers", "de": "Politisch exponierte Personen (PEPs) unter den Kunden" }
+        },
+        {
+          "key": "non_resident_customers",
+          "type": "integer",
+          "required": true,
+          "min": 0,
+          "label": { "en": "Non-resident customers", "de": "Gebietsfremde Kunden" }
+        },
+        {
+          "key": "customers_by_type",
+          "type": "table",
+          "required": true,
+          "label": { "en": "Customers by legal form", "de": "Kunden nach Rechtsform" },
+          "help": {
+            "en": "Tip: copy the cells from Excel and paste them into the first cell.",
+            "de": "Tipp: Zellen aus Excel kopieren und in die erste Zelle einfügen."
+          },
+          "rows": [
+            { "key": "natural_persons", "label": { "en": "Natural persons", "de": "Natürliche Personen" } },
+            { "key": "legal_entities", "label": { "en": "Legal entities", "de": "Juristische Personen" } },
+            { "key": "trusts", "label": { "en": "Trusts and foundations", "de": "Trusts und Stiftungen" } }
+          ],
+          "columns": [
+            { "key": "customers", "label": { "en": "Customers", "de": "Kunden" } },
+            { "key": "high_risk", "label": { "en": "of which high risk", "de": "davon hohes Risiko" } }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "products",
+      "title": { "en": "Products, services and channels", "de": "Produkte, Dienstleistungen und Vertriebswege" },
+      "questions": [
+        {
+          "key": "cross_border_volume_pct",
+          "type": "percent",
+          "required": true,
+          "label": { "en": "Cross-border share of payment volume (%)", "de": "Grenzüberschreitender Anteil am Zahlungsvolumen (%)" }
+        },
+        {
+          "key": "high_risk_country_volume_pct",
+          "type": "percent",
+          "required": true,
+          "label": {
+            "en": "Share of payment volume with high-risk third countries (%)",
+            "de": "Anteil am Zahlungsvolumen mit Drittländern mit hohem Risiko (%)"
+          }
+        },
+        {
+          "key": "cash_volume_eur_m",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "label": { "en": "Cash deposits and withdrawals (EUR million)", "de": "Bareinzahlungen und -auszahlungen (Mio. EUR)" }
+        },
+        {
+          "key": "non_face_to_face_pct",
+          "type": "percent",
+          "required": true,
+          "label": {
+            "en": "New customers onboarded without physical presence (%)",
+            "de": "Neukunden ohne physische Anwesenheit identifiziert (%)"
+          }
+        },
+        {
+          "key": "offers_crypto_services",
+          "type": "boolean",
+          "required": true,
+          "label": { "en": "Does the bank offer crypto-asset services?", "de": "Bietet die Bank Kryptowerte-Dienstleistungen an?" }
+        },
+        {
+          "key": "crypto_volume_eur_m",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "visibleIf": { "question": "offers_crypto_services", "equals": true },
+          "label": { "en": "Crypto-asset transaction volume (EUR million)", "de": "Transaktionsvolumen mit Kryptowerten (Mio. EUR)" }
+        }
+      ]
+    },
+    {
+      "key": "controls",
+      "title": { "en": "Controls", "de": "Kontrollen" },
+      "questions": [
+        {
+          "key": "monitoring_system",
+          "type": "select",
+          "required": true,
+          "label": { "en": "Transaction monitoring", "de": "Transaktionsüberwachung" },
+          "options": [
+            { "value": "automated", "label": { "en": "Automated, scenario-based", "de": "Automatisiert, szenariobasiert" } },
+            { "value": "partly_automated", "label": { "en": "Partly automated", "de": "Teilweise automatisiert" } },
+            { "value": "manual", "label": { "en": "Manual reviews only", "de": "Nur manuelle Prüfungen" } }
+          ]
+        },
+        {
+          "key": "alert_backlog_days",
+          "type": "integer",
+          "required": true,
+          "min": 0,
+          "label": { "en": "Average age of open monitoring alerts (days)", "de": "Durchschnittliches Alter offener Alerts (Tage)" }
+        },
+        {
+          "key": "overdue_edd_pct",
+          "type": "percent",
+          "required": true,
+          "label": {
+            "en": "High-risk customers with an overdue enhanced due diligence review (%)",
+            "de": "Hochrisikokunden mit überfälliger verstärkter Sorgfaltsprüfung (%)"
+          }
+        },
+        {
+          "key": "str_filed",
+          "type": "integer",
+          "required": true,
+          "min": 0,
+          "label": {
+            "en": "Suspicious transaction reports filed with the FIU",
+            "de": "An die FIU erstattete Verdachtsmeldungen"
+          }
+        },
+        {
+          "key": "training_completion_pct",
+          "type": "percent",
+          "required": true,
+          "label": { "en": "Staff who completed AML training (%)", "de": "Mitarbeitende mit abgeschlossener AML-Schulung (%)" }
+        },
+        {
+          "key": "last_audit",
+          "type": "select",
+          "required": true,
+          "label": { "en": "Last independent AML audit", "de": "Letzte unabhängige AML-Prüfung" },
+          "options": [
+            { "value": "within_12m", "label": { "en": "Within the last 12 months", "de": "In den letzten 12 Monaten" } },
+            { "value": "within_24m", "label": { "en": "12 to 24 months ago", "de": "Vor 12 bis 24 Monaten" } },
+            { "value": "older", "label": { "en": "More than 24 months ago", "de": "Vor mehr als 24 Monaten" } }
+          ]
+        },
+        {
+          "key": "comments",
+          "type": "text",
+          "required": false,
+          "label": { "en": "Comments for the supervisor", "de": "Anmerkungen für die Aufsicht" }
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "risk_split",
+      "type": "sum",
+      "parts": ["customers_low_risk", "customers_medium_risk", "customers_high_risk"],
+      "equals": "customers_total",
+      "message": {
+        "en": "Low + medium + high risk customers must add up to the total number of customers.",
+        "de": "Kunden mit niedrigem, mittlerem und hohem Risiko müssen die Gesamtzahl ergeben."
+      }
+    },
+    {
+      "id": "legal_form_split",
+      "type": "column_sum",
+      "table": "customers_by_type",
+      "column": "customers",
+      "equals": "customers_total",
+      "message": {
+        "en": "Customers by legal form must add up to the total number of customers.",
+        "de": "Die Kunden nach Rechtsform müssen die Gesamtzahl ergeben."
+      }
+    },
+    {
+      "id": "legal_form_high_risk",
+      "type": "column_sum",
+      "table": "customers_by_type",
+      "column": "high_risk",
+      "equals": "customers_high_risk",
+      "message": {
+        "en": "High-risk customers by legal form must add up to the customers rated high risk.",
+        "de": "Hochrisikokunden nach Rechtsform müssen die Kunden mit hohem Risiko ergeben."
+      }
+    },
+    {
+      "id": "pep_within_total",
+      "type": "lte",
+      "left": "pep_customers",
+      "right": "customers_total",
+      "message": {
+        "en": "PEPs cannot exceed the total number of customers.",
+        "de": "PEPs können die Gesamtzahl der Kunden nicht übersteigen."
+      }
+    },
+    {
+      "id": "non_resident_within_total",
+      "type": "lte",
+      "left": "non_resident_customers",
+      "right": "customers_total",
+      "message": {
+        "en": "Non-resident customers cannot exceed the total number of customers.",
+        "de": "Gebietsfremde Kunden können die Gesamtzahl nicht übersteigen."
+      }
+    },
+    {
+      "id": "high_risk_countries_within_cross_border",
+      "type": "lte",
+      "left": "high_risk_country_volume_pct",
+      "right": "cross_border_volume_pct",
+      "message": {
+        "en": "Volume with high-risk countries cannot exceed the cross-border volume.",
+        "de": "Das Volumen mit Hochrisikoländern kann das grenzüberschreitende Volumen nicht übersteigen."
+      }
+    }
+  ],
+  "indicators": [
+    {
+      "key": "high_risk_customers",
+      "group": "inherent",
+      "label": { "en": "High-risk customers (% of all)", "de": "Hochrisikokunden (% aller Kunden)" },
+      "measure": { "type": "ratio", "numerator": "customers_high_risk", "denominator": "customers_total" },
+      "thresholds": [3, 6, 10],
+      "weight": 2
+    },
+    {
+      "key": "pep_share",
+      "group": "inherent",
+      "label": { "en": "PEPs (% of all customers)", "de": "PEPs (% aller Kunden)" },
+      "measure": { "type": "ratio", "numerator": "pep_customers", "denominator": "customers_total" },
+      "thresholds": [0.2, 0.5, 1],
+      "weight": 1
+    },
+    {
+      "key": "non_resident_share",
+      "group": "inherent",
+      "label": { "en": "Non-resident customers (%)", "de": "Gebietsfremde Kunden (%)" },
+      "measure": { "type": "ratio", "numerator": "non_resident_customers", "denominator": "customers_total" },
+      "thresholds": [5, 15, 30],
+      "weight": 1
+    },
+    {
+      "key": "high_risk_country_volume",
+      "group": "inherent",
+      "label": { "en": "Volume with high-risk countries (%)", "de": "Volumen mit Hochrisikoländern (%)" },
+      "measure": { "type": "value", "question": "high_risk_country_volume_pct" },
+      "thresholds": [1, 3, 6],
+      "weight": 2
+    },
+    {
+      "key": "cross_border_volume",
+      "group": "inherent",
+      "label": { "en": "Cross-border volume (%)", "de": "Grenzüberschreitendes Volumen (%)" },
+      "measure": { "type": "value", "question": "cross_border_volume_pct" },
+      "thresholds": [10, 25, 50],
+      "weight": 1
+    },
+    {
+      "key": "cash_intensity",
+      "group": "inherent",
+      "label": { "en": "Cash volume (EUR million)", "de": "Bargeldvolumen (Mio. EUR)" },
+      "measure": { "type": "value", "question": "cash_volume_eur_m" },
+      "thresholds": [100, 300, 600],
+      "weight": 1
+    },
+    {
+      "key": "non_face_to_face",
+      "group": "inherent",
+      "label": { "en": "Non-face-to-face onboarding (%)", "de": "Fernidentifizierung (%)" },
+      "measure": { "type": "value", "question": "non_face_to_face_pct" },
+      "thresholds": [10, 30, 60],
+      "weight": 1
+    },
+    {
+      "key": "crypto_exposure",
+      "group": "inherent",
+      "label": { "en": "Crypto-asset volume (EUR million)", "de": "Kryptowerte-Volumen (Mio. EUR)" },
+      "measure": { "type": "value", "question": "crypto_volume_eur_m" },
+      "thresholds": [0.01, 5, 25],
+      "weight": 1
+    },
+    {
+      "key": "monitoring",
+      "group": "controls",
+      "label": { "en": "Transaction monitoring", "de": "Transaktionsüberwachung" },
+      "measure": {
+        "type": "choice",
+        "question": "monitoring_system",
+        "scores": { "automated": 1, "partly_automated": 2, "manual": 4 }
+      },
+      "weight": 2
+    },
+    {
+      "key": "alert_backlog",
+      "group": "controls",
+      "label": { "en": "Age of open alerts (days)", "de": "Alter offener Alerts (Tage)" },
+      "measure": { "type": "value", "question": "alert_backlog_days" },
+      "thresholds": [10, 30, 60],
+      "weight": 1
+    },
+    {
+      "key": "overdue_edd",
+      "group": "controls",
+      "label": { "en": "Overdue EDD reviews (%)", "de": "Überfällige EDD-Prüfungen (%)" },
+      "measure": { "type": "value", "question": "overdue_edd_pct" },
+      "thresholds": [2, 5, 15],
+      "weight": 2
+    },
+    {
+      "key": "training",
+      "group": "controls",
+      "label": { "en": "AML training completion (%)", "de": "AML-Schulungsquote (%)" },
+      "measure": { "type": "value", "question": "training_completion_pct" },
+      "thresholds": [95, 85, 70],
+      "higher_is_better": true,
+      "weight": 1
+    },
+    {
+      "key": "audit",
+      "group": "controls",
+      "label": { "en": "Independent audit", "de": "Unabhängige Prüfung" },
+      "measure": {
+        "type": "choice",
+        "question": "last_audit",
+        "scores": { "within_12m": 1, "within_24m": 2, "older": 4 }
+      },
+      "weight": 1
+    }
+  ],
+  "bands": [
+    { "max": 1.75, "label": "Low" },
+    { "max": 2.5, "label": "Medium-low" },
+    { "max": 3.25, "label": "Medium-high" },
+    { "max": 4, "label": "High" }
+  ]
+}
