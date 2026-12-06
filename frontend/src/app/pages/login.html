@@ -1,0 +1,73 @@
+<div class="login">
+  <section class="intro">
+    <span class="logo" aria-hidden="true">◆</span>
+    <h1>AML Data Collection Portal</h1>
+    <p>
+      Supervised banks submit their periodic AML/CFT risk return. The supervisor reviews the data,
+      sees risk scores per bank and compares them with the previous period.
+    </p>
+    <ul>
+      <li>Forms generated from a JSON schema, in English and German</li>
+      <li>Live validation, conditional questions, paste tables from Excel</li>
+      <li>Draft → submit → review workflow with history</li>
+      <li>Risk scores on the AMLA 1–4 scale, charts, CSV and PDF export</li>
+    </ul>
+    <p class="api-state {{ apiState() }}" data-testid="api-state">
+      @switch (apiState()) {
+        @case ('checking') {
+          Checking the API…
+        }
+        @case ('waking') {
+          Waking up the free demo database (a few seconds)…
+        }
+        @case ('online') {
+          ● API online
+        }
+        @case ('offline') {
+          ● API not reachable
+        }
+      }
+    </p>
+  </section>
+
+  <section class="panel">
+    <h2>Try the demo</h2>
+    <p class="muted small">Every demo account uses the password <code>demo1234</code>.</p>
+
+    @if (notice) {
+      <div class="alert alert-info">{{ notice }}</div>
+    }
+    @if (error()) {
+      <div class="alert alert-error" role="alert">{{ error() }}</div>
+    }
+
+    <div class="accounts">
+      @for (account of accounts; track account.email) {
+        <button
+          class="account"
+          (click)="loginAs(account)"
+          [disabled]="busy() !== null"
+          [attr.data-testid]="'login-' + account.email"
+        >
+          <span class="who">Log in as {{ account.who }}</span>
+          <span class="role">{{ account.role }}</span>
+          <span class="story">{{ account.story }}</span>
+          @if (busy() === account.email) {
+            <span class="busy">Signing in…</span>
+          }
+        </button>
+      }
+    </div>
+
+    <details>
+      <summary>Log in with email and password</summary>
+      <form (ngSubmit)="submitForm()">
+        <label>Email <input name="email" type="email" [(ngModel)]="email" required /></label>
+        <label
+          >Password <input name="password" type="password" [(ngModel)]="password" required
+        /></label>
+        <button class="primary" type="submit" [disabled]="busy() !== null">Log in</button>
+      </form>
+    </details>
+  </section>
+</div>

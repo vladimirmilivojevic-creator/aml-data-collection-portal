@@ -1,0 +1,66 @@
+.section h2 {
+  margin-bottom: 0.8rem;
+}
+
+.question {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.question:first-of-type {
+  border-top: none;
+}
+
+.question-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+.required {
+  color: var(--danger);
+  margin-left: 0.15rem;
+}
+
+.number {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.number input {
+  width: 12rem;
+  text-align: right;
+}
+
+select {
+  min-width: 16rem;
+}
+
+textarea {
+  width: 100%;
+  max-width: 40rem;
+}
+
+.yes-no {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.yes-no label {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.help,
+.previous {
+  margin: 0.3rem 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.checks ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+}

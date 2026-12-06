@@ -1,0 +1,176 @@
+<div class="page">
+  <p class="small"><a routerLink="/supervisor">← Risk overview</a></p>
+
+  @if (submission(); as sub) {
+    <div class="page-header">
+      <div>
+        <h1>{{ sub.institution.name }}</h1>
+        <p class="muted">
+          AML/CFT risk return {{ sub.period_label }} · submitted {{ date(sub.submitted_at) }}
+        </p>
+      </div>
+      <app-status [status]="sub.status" data-testid="status" />
+    </div>
+
+    @if (sub.status === 'submitted') {
+      <section class="card" data-testid="decision">
+        <h2>Your decision</h2>
+        <p class="muted small">
+          Accept the data, or return it to the institution with what has to be corrected.
+          @if (flaggedCount() > 0) {
+            <strong class="warn-text"
+              >{{ flaggedCount() }} answers changed by 50% or more since last period.</strong
+            >
+          }
+        </p>
+        @if (error()) {
+          <div class="alert alert-error">{{ error() }}</div>
+        }
+        <textarea
+          rows="3"
+          [(ngModel)]="comment"
+          placeholder="Comment for the institution (required when you return the data)"
+          data-testid="comment"
+        ></textarea>
+        <div class="row" style="margin-top: 0.6rem">
+          <button
+            class="primary"
+            (click)="decide('accept')"
+            [disabled]="busy()"
+            data-testid="accept"
+          >
+            ✓ Accept
+          </button>
+          <button (click)="decide('return')" [disabled]="busy()" data-testid="return">
+            ↩ Return for correction
+          </button>
+        </div>
+      </section>
+    }
+    @if (sub.status === 'returned') {
+      <div class="alert alert-warn">Returned to the institution: “{{ sub.review_comment }}”</div>
+    }
+    @if (sub.status === 'draft') {
+      <div class="alert alert-info">
+        The institution is still working on this return. It has not been scored yet.
+      </div>
+    }
+
+    @if (sub.residual_risk !== null) {
+      <div class="scores">
+        <div class="kpi">
+          <div class="label">Inherent risk</div>
+          <div class="value">{{ number(sub.inherent_risk) }}</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Controls (4 = weak)</div>
+          <div class="value">{{ number(sub.controls_score) }}</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Residual risk</div>
+          <div class="value"><app-risk [score]="sub.residual_risk" /></div>
+        </div>
+        <div class="kpi">
+          <div class="label">Previous period ({{ sub.previous?.period_label ?? '–' }})</div>
+          <div class="value">{{ number(sub.previous?.residual_risk) }}</div>
+        </div>
+      </div>
+    }
+
+    <div class="grid grid-2" style="margin-top: 1rem">
+      @if (trendChart(); as config) {
+        <section class="card">
+          <h2>Trend</h2>
+          <app-chart [config]="config" label="Risk scores over time" />
+        </section>
+      }
+      @if (indicators().length) {
+        <section class="card">
+          <h2>Risk indicators</h2>
+          <table class="data">
+            <thead>
+              <tr>
+                <th>Indicator</th>
+                <th class="num">Value</th>
+                <th class="num">Score</th>
+                <th class="num">Previous</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of indicators(); track row.label) {
+                <tr
+                  [title]="
+                    row.group + ' · thresholds ' + row.thresholds + ' · weight ' + row.weight
+                  "
+                >
+                  <td>
+                    {{ row.label }}
+                    <div class="muted small">{{ row.group }} · thresholds {{ row.thresholds }}</div>
+                  </td>
+                  <td class="num">{{ row.value }}</td>
+                  <td class="num">
+                    <span
+                      class="score-pill band-{{
+                        ['low', 'medium-low', 'medium-high', 'high'][row.score - 1]
+                      }}"
+                      >{{ row.score }}</span
+                    >
+                  </td>
+                  <td class="num muted">
+                    {{ row.previousValue }}
+                    @if (row.previousScore !== null) {
+                      ({{ row.previousScore }})
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </section>
+      }
+    </div>
+
+    <section class="card">
+      <h2>Answers compared with {{ sub.previous?.period_label ?? 'the previous period' }}</h2>
+      <table class="data" data-testid="answers">
+        <thead>
+          <tr>
+            <th>Question</th>
+            <th class="num">This period</th>
+            <th class="num">Previous</th>
+            <th class="num">Change</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of answers(); track row.label) {
+            <tr [class.flagged]="row.flagged">
+              <td>{{ row.label }}</td>
+              <td class="num">{{ row.current }}</td>
+              <td class="num muted">{{ row.previous }}</td>
+              <td class="num" [class.warn-text]="row.flagged">
+                {{ row.change === null ? '' : (row.change > 0 ? '+' : '') + row.change + '%' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>History</h2>
+      <ul class="timeline" data-testid="history">
+        @for (event of history(); track event.id) {
+          <li>
+            <strong>{{ event.action }}</strong> by {{ event.user_name }} ·
+            <span class="muted">{{ date(event.created_at) }}</span>
+            @if (event.comment) {
+              <div class="muted small">“{{ event.comment }}”</div>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+  } @else {
+    <p class="muted">Loading…</p>
+  }
+</div>

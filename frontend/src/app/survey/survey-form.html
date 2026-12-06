@@ -1,0 +1,117 @@
+@if (issueCount() > 0 && !readonly()) {
+  <div class="alert alert-warn checks" data-testid="checks">
+    <strong>
+      {{ issueCount() }}
+      {{
+        language.lang() === 'de'
+          ? 'Punkte zu prüfen'
+          : issueCount() === 1
+            ? 'thing to check'
+            : 'things to check'
+      }}
+    </strong>
+    <ul>
+      @for (item of checkList(); track $index) {
+        <li>
+          <button type="button" class="link" (click)="scrollTo(item.key)">
+            {{ label(item.key) }}</button>:
+          {{ language.t(item.issue.message) }}
+        </li>
+      }
+    </ul>
+  </div>
+}
+
+<form [formGroup]="form" (submit)="$event.preventDefault()">
+  @for (section of definition().sections; track section.key) {
+    <section class="card section">
+      <h2>{{ language.t(section.title) }}</h2>
+      @for (question of section.questions; track question.key) {
+        @if (visible(question)) {
+          <div
+            class="question"
+            [class.invalid]="issuesFor(question.key).length > 0"
+            [attr.data-question]="question.key"
+          >
+            <label class="question-label" [for]="'q-' + question.key">
+              {{ language.t(question.label) }}
+              @if (question.required) {
+                <span class="required" aria-label="required">*</span>
+              }
+            </label>
+
+            @switch (question.type) {
+              @case ('table') {
+                <app-table-question [question]="question" [group]="group(question.key)" />
+              }
+              @case ('select') {
+                <select [id]="'q-' + question.key" [formControl]="control(question.key)">
+                  <option [ngValue]="null">
+                    {{ language.lang() === 'de' ? 'Bitte wählen…' : 'Choose…' }}
+                  </option>
+                  @for (option of question.options; track option.value) {
+                    <option [ngValue]="option.value">{{ language.t(option.label) }}</option>
+                  }
+                </select>
+              }
+              @case ('boolean') {
+                <div class="yes-no" [id]="'q-' + question.key">
+                  <label>
+                    <input
+                      type="radio"
+                      [name]="question.key"
+                      [formControl]="control(question.key)"
+                      [value]="true"
+                    />
+                    {{ language.lang() === 'de' ? 'Ja' : 'Yes' }}
+                  </label>
+                  <label>
+                    <input
+                      type="radio"
+                      [name]="question.key"
+                      [formControl]="control(question.key)"
+                      [value]="false"
+                    />
+                    {{ language.lang() === 'de' ? 'Nein' : 'No' }}
+                  </label>
+                </div>
+              }
+              @case ('text') {
+                <textarea
+                  [id]="'q-' + question.key"
+                  rows="3"
+                  [formControl]="control(question.key)"
+                ></textarea>
+              }
+              @default {
+                <div class="number">
+                  <input
+                    [id]="'q-' + question.key"
+                    type="number"
+                    [step]="question.type === 'integer' ? 1 : 'any'"
+                    [formControl]="control(question.key)"
+                  />
+                  @if (question.type === 'percent') {
+                    <span class="unit">%</span>
+                  }
+                </div>
+              }
+            }
+
+            @if (question.help) {
+              <p class="help">{{ language.t(question.help) }}</p>
+            }
+            @if (previousHint(question); as hint) {
+              <p class="previous" [class.warn-text]="hint.warn" data-testid="previous-hint">
+                {{ hint.text }}
+              </p>
+            }
+            @for (issue of issuesFor(question.key); track $index) {
+              <p class="error-text" role="alert">{{ language.t(issue.message) }}</p>
+            }
+          </div>
+        }
+      }
+    </section>
+  }
+</form>

@@ -1,0 +1,153 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Risk overview</h1>
+      <p class="muted">
+        AML/CFT risk return · Banks (deposit takers)
+        @if (overview(); as data) {
+          · deadline {{ date(data.period.deadline) }}
+          @if (data.previous_period) {
+            · compared with {{ data.previous_period.label }}
+          }
+        }
+      </p>
+    </div>
+    <div class="row toolbar">
+      <label class="small muted" for="period">Period</label>
+      <select
+        id="period"
+        [value]="periodId()"
+        (change)="selectPeriod($any($event.target).value)"
+        data-testid="period"
+      >
+        @for (period of periods(); track period.id) {
+          <option [value]="period.id" [selected]="period.id === periodId()">
+            {{ period.label }}{{ period.is_open ? ' (open)' : '' }}
+          </option>
+        }
+      </select>
+      <button
+        (click)="download('scores.csv')"
+        [disabled]="downloading() !== null"
+        data-testid="export-scores"
+      >
+        ⬇ Scores CSV
+      </button>
+      <button (click)="download('answers.csv')" [disabled]="downloading() !== null">
+        ⬇ Answers CSV
+      </button>
+      <button
+        (click)="download('report.pdf')"
+        [disabled]="downloading() !== null"
+        data-testid="export-pdf"
+      >
+        ⬇ PDF report
+      </button>
+    </div>
+  </div>
+
+  @if (kpis(); as k) {
+    <div class="kpis">
+      <div class="kpi">
+        <div class="value" data-testid="kpi-received">{{ k.received }} / {{ k.total }}</div>
+        <div class="label">Returns received</div>
+      </div>
+      <div class="kpi">
+        <div class="value">{{ k.awaitingReview }}</div>
+        <div class="label">Awaiting review</div>
+      </div>
+      <div class="kpi">
+        <div class="value">{{ k.returned }}</div>
+        <div class="label">Returned for correction</div>
+      </div>
+      <div class="kpi">
+        <div class="value">{{ k.outstanding }}</div>
+        <div class="label">Not submitted yet</div>
+      </div>
+      <div class="kpi">
+        <div class="value">
+          {{ number(k.average) }}
+          @if (k.change !== null) {
+            <span class="small" [class.up]="k.change > 0" [class.down]="k.change < 0">{{
+              change(k.change)
+            }}</span>
+          }
+        </div>
+        <div class="label">Average residual risk (scored returns)</div>
+      </div>
+    </div>
+  }
+
+  <div class="grid grid-2">
+    <section class="card">
+      <h2>Residual risk by institution</h2>
+      <p class="muted small">This period (coloured by band) next to the previous period (grey).</p>
+      @if (barChart(); as config) {
+        <app-chart [config]="config" label="Residual risk by institution" />
+      }
+    </section>
+    <section class="card">
+      <h2>Inherent risk vs. controls</h2>
+      <p class="muted small">Top right: high exposure and weak controls. Scored returns only.</p>
+      @if (matrixChart(); as config) {
+        <app-chart [config]="config" label="Inherent risk against controls" />
+      }
+    </section>
+  </div>
+
+  @if (overview(); as data) {
+    <section class="card">
+      <h2>Institutions</h2>
+      <p class="muted small">
+        Riskiest first. Scores appear once a return is submitted. Click a row to review it.
+      </p>
+      <table class="data" data-testid="institutions">
+        <thead>
+          <tr>
+            <th>Institution</th>
+            <th>Status</th>
+            <th class="num">Inherent</th>
+            <th class="num">Controls</th>
+            <th>Residual risk</th>
+            <th class="num">{{ data.previous_period?.label ?? 'Previous' }}</th>
+            <th class="num">Change</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of data.institutions; track row.institution.id) {
+            <tr
+              [class.clickable]="row.submission_id"
+              (click)="open(row)"
+              [attr.data-testid]="'row-' + row.institution.code"
+            >
+              <td>
+                <strong>{{ row.institution.name }}</strong>
+                <div class="code">{{ row.institution.code }}</div>
+              </td>
+              <td><app-status [status]="row.status" /></td>
+              <td class="num">{{ number(row.inherent_risk) }}</td>
+              <td class="num">{{ number(row.controls_score) }}</td>
+              <td><app-risk [score]="row.residual_risk" /></td>
+              <td class="num">{{ number(row.previous_residual) }}</td>
+              <td
+                class="num"
+                [class.up]="(row.change ?? 0) > 0"
+                [class.down]="(row.change ?? 0) < 0"
+              >
+                {{ change(row.change) }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  } @else {
+    <p class="muted">Loading…</p>
+  }
+
+  <div class="reset">
+    <button class="danger" (click)="resetDemo()" data-testid="reset-demo">
+      {{ confirmReset() ? 'Click again to reset all demo data' : 'Reset demo data' }}
+    </button>
+  </div>
+</div>

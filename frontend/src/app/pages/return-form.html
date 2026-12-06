@@ -1,0 +1,96 @@
+<div class="page">
+  <p class="small"><a routerLink="/returns">← My returns</a></p>
+
+  @if (loadError()) {
+    <div class="alert alert-error">{{ loadError() }}</div>
+  }
+
+  @if (submission(); as sub) {
+    <div class="page-header">
+      <div>
+        <h1>AML/CFT risk return {{ sub.period_label }}</h1>
+        <p class="muted">
+          {{ sub.institution.name }}
+          @if (period(); as p) {
+            · reference date {{ date(p.ends_on) }} · deadline {{ date(p.deadline) }}
+            @if (p.is_open) {
+              ({{ daysLeft(p.deadline) }} days left)
+            }
+          }
+        </p>
+      </div>
+      <app-status [status]="sub.status" data-testid="status" />
+    </div>
+
+    @if (message(); as m) {
+      <div class="alert alert-{{ m.kind }}" role="status" data-testid="message">{{ m.text }}</div>
+    }
+
+    @if (sub.status === 'returned' && sub.review_comment) {
+      <div class="alert alert-warn" data-testid="review-comment">
+        <strong>Returned by the supervisor:</strong> {{ sub.review_comment }}
+      </div>
+    }
+    @if (sub.status === 'submitted') {
+      <div class="alert alert-info">
+        Submitted on {{ date(sub.submitted_at) }}. The return is read-only while the supervisor
+        reviews it.
+      </div>
+    }
+    @if (sub.status === 'accepted') {
+      <div class="alert alert-ok">Accepted by the supervisor. The return is read-only.</div>
+    }
+
+    @if (definition(); as def) {
+      <app-survey-form
+        [definition]="def"
+        [initialAnswers]="initialAnswers()"
+        [previous]="previous()"
+        [readonly]="!editable()"
+        [showRequired]="showRequired()"
+        [serverIssues]="serverIssues()"
+        (changed)="onChanged($event)"
+      />
+    }
+
+    @if (history().length) {
+      <section class="card">
+        <h2>History</h2>
+        <ul class="timeline">
+          @for (event of history(); track event.id) {
+            <li>
+              <strong>{{ event.action }}</strong> by {{ event.user_name }} ·
+              <span class="muted">{{ date(event.created_at) }}</span>
+              @if (event.comment) {
+                <div class="muted small">“{{ event.comment }}”</div>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (editable()) {
+      <div class="actions">
+        <div class="row">
+          <div class="progress" [title]="progress() + '% of required answers'">
+            <span [style.width.%]="progress()"></span>
+          </div>
+          <span class="small muted" data-testid="progress">{{ progress() }}% complete</span>
+          @if (dirty()) {
+            <span class="small warn-text">Unsaved changes</span>
+          }
+          <span class="spacer"></span>
+          <button (click)="save()" [disabled]="busy() || !dirty()" data-testid="save">
+            Save draft
+          </button>
+          <button class="primary" (click)="submit()" [disabled]="busy()" data-testid="submit">
+            Submit to supervisor
+          </button>
+        </div>
+      </div>
+    }
+  } @else if (!loadError()) {
+    <p class="muted">Loading the return…</p>
+  }
+</div>

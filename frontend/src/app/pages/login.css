@@ -1,0 +1,114 @@
+.login {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+}
+
+.intro {
+  background: linear-gradient(160deg, var(--navy) 0%, #12365f 70%, #0b4b5a 100%);
+  color: #fff;
+  padding: 4rem 3.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.intro .logo {
+  color: #5fd0c8;
+  font-size: 2rem;
+}
+
+.intro h1 {
+  font-size: 2rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.intro p,
+.intro li {
+  color: #d5e1f1;
+  max-width: 34rem;
+}
+
+.intro ul {
+  padding-left: 1.1rem;
+  line-height: 1.8;
+}
+
+.api-state {
+  margin-top: 1.5rem;
+  font-size: 0.9rem;
+}
+
+.api-state.online {
+  color: #7ee2b8;
+}
+
+.api-state.offline {
+  color: #ffb4a8;
+}
+
+.panel {
+  padding: 4rem 3rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 560px;
+}
+
+.accounts {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.account {
+  display: grid;
+  text-align: left;
+  padding: 0.85rem 1rem;
+  gap: 0.15rem;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+
+.account:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.account .who {
+  font-weight: 650;
+  color: var(--accent);
+}
+
+.account .role {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.account .story,
+.account .busy {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+form {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+label {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 860px) {
+  .login {
+    grid-template-columns: 1fr;
+  }
+  .intro,
+  .panel {
+    padding: 2rem 1.5rem;
+  }
+}
