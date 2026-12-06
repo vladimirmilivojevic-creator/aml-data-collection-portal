@@ -1,11 +1,22 @@
+import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 
-import { roleGuard } from './core/auth';
+import { AuthService, roleGuard } from './core/auth';
 import { LoginPage } from './pages/login';
 import { Shell } from './shared/shell';
 
 // Pages are loaded on demand: a bank user never downloads the supervisor charts.
 export const routes: Routes = [
+  {
+    // The start page depends on who is logged in.
+    path: '',
+    pathMatch: 'full',
+    redirectTo: () => {
+      const auth = inject(AuthService);
+      const user = auth.user();
+      return user ? auth.homeFor(user) : '/login';
+    },
+  },
   { path: 'login', component: LoginPage, title: 'Log in · AML Data Collection Portal' },
   {
     path: '',
@@ -43,7 +54,6 @@ export const routes: Routes = [
           },
         ],
       },
-      { path: '', pathMatch: 'full', redirectTo: 'login' },
     ],
   },
   { path: '**', redirectTo: 'login' },

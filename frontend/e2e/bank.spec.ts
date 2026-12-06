@@ -71,9 +71,14 @@ test('two people editing the same draft do not overwrite each other', async ({ b
   await expect(second.getByTestId('message')).toContainText('Someone else saved this submission');
 });
 
-test('a bank user cannot open the supervisor pages', async ({ page }) => {
+test('each role lands on its own start page and cannot open the other one', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/login$/);
+
   await loginAs(page, 'mlro@alp.demo');
   await expect(page).toHaveURL(/\/returns$/);
   await page.goto('/supervisor');
+  await expect(page).toHaveURL(/\/returns$/);
+  await page.goto('/');
   await expect(page).toHaveURL(/\/returns$/);
 });

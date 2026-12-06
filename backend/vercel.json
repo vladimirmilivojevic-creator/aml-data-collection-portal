@@ -1,6 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["fra1"],
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- .",
+  "regions": [
+    "fra1"
+  ],
   "functions": {
     "app/main.py": {
       "excludeFiles": "{tests/**,**/__pycache__/**}"
